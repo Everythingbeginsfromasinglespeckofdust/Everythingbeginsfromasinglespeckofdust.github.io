@@ -1,0 +1,2581 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>거래 내역 조회</title>
+  <style>
+    :root { color-scheme: light; font-size: min(2.53968254vw, 10.920635px); --ink: #292a2c; --muted: #747a7e; --line: #ececec; --toggle: #81725a; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #fff; color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; line-height: 1.4; -webkit-font-smoothing: antialiased; }
+    button, input, select { font: inherit; }
+    button { color: inherit; }
+    button, select, summary { cursor: pointer; }
+    button { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid #86755b; outline-offset: 4px; }
+    .container { max-width: 430px; width: 100%; margin: 0 auto; background: #fff; }
+    .header { display: flex; align-items: center; height: 4.9rem; padding: 0 2.15rem; gap: .65rem; }
+    h1 { margin: 0; font-size: 1.5rem; font-weight: 400; white-space: nowrap; letter-spacing: -.045rem; }
+    .header-actions { margin-left: auto; display: flex; gap: 1.6rem; align-items: center; }
+    .icon-button { border: 0; padding: 0; background: none; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 2.4rem; height: 2.5rem; }
+    .icon-button:disabled { cursor: default; opacity: 1; }
+    svg { width: 100%; height: 100%; display: block; }
+    .back { width: 1.5rem; margin-right: .05rem; }
+    .account-info { padding: 1.8rem 2.4rem 0; }
+    .account-heading { display: flex; align-items: center; gap: .5rem; }
+    .account-title { margin: 0; font-size: 1.6rem; font-weight: 400; line-height: 2rem; letter-spacing: .075rem; }
+    .edit-icon { width: 1.35rem; height: 1.35rem; color: #859095; }
+    .account-row { display: flex; align-items: center; height: 2.6rem; margin-top: .1rem; }
+    .account-number { font: 700 1.85rem/2.6rem -apple-system, BlinkMacSystemFont, Arial, sans-serif; letter-spacing: -.035rem; }
+    .account-chevron { width: 1.25rem; height: 1.25rem; margin-left: 1rem; }
+    .settings { margin-left: auto; width: 2rem; height: 2rem; color: #626769; }
+    .balance { text-align: right; margin-top: 4.2rem; font-size: 2.65rem; line-height: 3.2rem; letter-spacing: -.085rem; font-variant-numeric: tabular-nums; }
+    .balance strong { font-weight: 700; } .balance .won { font-weight: 400; font-size: 2.25rem; margin-left: .2rem; }
+    .available-balance { margin-top: .6rem; font-size: 1.4rem; line-height: 2rem; color: var(--muted); text-align: right; letter-spacing: -.045rem; }
+    .buttons { display: flex; gap: .7rem; padding: 0 1.85rem; margin-top: 2.3rem; margin-bottom: 3.65rem; }
+    .buttons button { flex: 1; min-width: 0; border: 0; border-radius: .2rem; height: 3.7rem; font-size: 1.4rem; white-space: nowrap; background: #edf0f1; font-weight: 400; letter-spacing: -.055rem; }
+    .buttons button:disabled { opacity: 1; cursor: default; }
+    .toolbar { height: 5rem; background: #f7f7f9; border-top: 1px solid #dddfe2; display: flex; align-items: center; padding: 0 2.15rem; gap: 1rem; }
+    .search-button { width: 2.05rem; color: #747a7e; }
+    .filter-button { display: flex; align-items: center; gap: .8rem; background: none; padding: 0; border: 0; font-size: 1.4rem; font-weight: 700; margin-left: auto; letter-spacing: -.04rem; white-space: nowrap; }
+    .filter-button svg { width: 1.15rem; height: 1.15rem; }
+    .toolbar-divider { width: 1px; height: 1.8rem; background: #dddfe1; margin: 0 .05rem 0 .45rem; }
+    .view-button { width: 1.9rem; height: 1.9rem; color: #50595c; }
+    .calendar-button { width: 1.9rem; height: 1.9rem; color: #8b959a; }
+    .history { padding: 2.35rem 2.2rem 0; }
+    .months { height: 4.65rem; display: flex; align-items: center; justify-content: space-between; gap: .6rem; border-bottom: .18rem solid #60696e; font-size: 1.4rem; letter-spacing: -.045rem; white-space: nowrap; }
+    .toggle-balance { display: flex; align-items: center; gap: .75rem; color: #595b5d; font-size: 1.3rem; cursor: pointer; }
+    .switch { position: relative; width: 3.85rem; height: 2rem; display: inline-block; }
+    .switch input { position: absolute; inset: 0; margin: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; z-index: 1; }
+    .switch-track { position: absolute; left: 0; right: 0; top: .45rem; bottom: .45rem; background: #ccc; border-radius: 2rem; }
+    .switch-track::after { content: ''; position: absolute; width: 2rem; height: 2rem; top: -.45rem; left: 0; background: white; border: .1rem solid var(--toggle); border-radius: 50%; box-shadow: 0 .1rem .2rem #0002; transition: transform .15s; }
+    .switch input:checked + .switch-track { background: var(--toggle); }
+    .switch input:checked + .switch-track::after { transform: translateX(1.85rem); }
+    .switch input:focus-visible + .switch-track { outline: 2px solid #86755b; outline-offset: 5px; }
+    .month-header { height: 5.25rem; border-bottom: 1px solid var(--line); list-style: none; display: flex; align-items: center; justify-content: space-between; font-size: 1.65rem; font-weight: 700; letter-spacing: -.025rem; }
+    .month-header::-webkit-details-marker { display: none; }
+    .month-header::after { content: ''; width: .8rem; height: .8rem; border-top: .1rem solid #585c60; border-right: .1rem solid #585c60; transform: rotate(135deg); margin-right: .55rem; }
+    details[open] > .month-header::after { transform: translateY(.35rem) rotate(-45deg); }
+    .month-content { list-style: none; padding: 0; margin: 0; }
+    .transaction { padding: 1.85rem 0 2.1rem; border-bottom: 1px solid var(--line); min-height: 13.4rem; }
+    .transaction-meta { display: flex; align-items: center; gap: .75rem; color: var(--muted); font-size: 1.4rem; line-height: 1.9rem; letter-spacing: -.035rem; }
+    .meta-divider { width: 1px; height: 1.2rem; background: #ddd; }
+    .merchant { display: block; margin-top: .9rem; font-weight: 700; font-size: 1.5rem; line-height: 2rem; overflow-wrap: anywhere; letter-spacing: -.03rem; }
+    .amount { margin-top: 1.05rem; text-align: right; font-size: 1.6rem; line-height: 2rem; font-variant-numeric: tabular-nums; letter-spacing: -.03rem; }
+    .amount .value { font-weight: 700; } .amount .won { margin-left: .18rem; font-weight: 400; }
+    .deposit .value { color: #1768c4; }
+    .balance-after { margin-top: .5rem; text-align: right; color: var(--muted); font-size: 1.3rem; line-height: 1.7rem; font-variant-numeric: tabular-nums; letter-spacing: -.025rem; }
+    .hide-balances .balance-after { visibility: hidden; }
+    .empty { padding: 3rem 0; color: var(--muted); text-align: center; font-size: 1.4rem; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) { .switch-track::after { transition: none; } }
+
+    .modal-shell { position: fixed; inset: 4.9rem 0 0; width: min(100%,430px); max-width: 430px; height: calc(100dvh - 4.9rem); max-height: none; margin: 0 auto; padding: 0; border: 0; background: #0006; color: var(--ink); overflow: hidden; }
+    .modal-shell::backdrop { background: transparent; }
+    .modal-shell[open] { display: flex; flex-direction: column; justify-content: flex-end; }
+    .modal-shell:not([open]) { display: none; }
+    .sheet { background: #fff; border-radius: 1.15rem 1.15rem 0 0; max-height: 100%; overflow: hidden; display: flex; flex-direction: column; flex-shrink: 1; }
+    .sheet-header { height: 7.2rem; min-height: 7.2rem; padding: 2.5rem 1.9rem 0; display: flex; justify-content: space-between; align-items: flex-start; }
+    .sheet-title { margin: 0; font-size: 1.85rem; line-height: 2.4rem; font-weight: 700; letter-spacing: -.04rem; }
+    .sheet-close { width: 2.1rem; height: 2.1rem; color: #89929b; border: 0; padding: .2rem; background: none; }
+    .sheet-content { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+    .search-content { padding: 0 2.2rem 3.15rem; }
+    .search-input { border: 0; border-bottom: .18rem solid #b19c6f; padding: 0 0 .7rem; width: 100%; border-radius: 0; height: 3.7rem; color: var(--ink); font-size: 1.7rem; font-weight: 700; outline: none; background: #fff; }
+    .search-input::placeholder { color: #999; opacity: 1; letter-spacing: -.04rem; }
+    .search-hint { display: flex; align-items: center; gap: .5rem; margin: .8rem 0 0; color: #7c8390; font-size: 1.3rem; line-height: 1.7rem; letter-spacing: -.04rem; }
+    .hint-icon { display: inline-flex; justify-content: center; align-items: center; border-radius: 50%; width: 1.5rem; height: 1.5rem; flex-shrink: 0; color: white; background: #89929a; font: 700 1.1rem/1 Arial,sans-serif; }
+    .sheet-submit { display: block; width: 100%; background: #ffda38; height: 7rem; min-height: 7rem; padding: 1.5rem 0 2.7rem; border: 0; font-weight: 700; font-size: 1.9rem; line-height: 2.8rem; }
+    .filter-content { padding: .3rem 2.2rem 2.9rem; }
+    .filter-group { border: 0; padding: 0; margin: 0 0 2.9rem; min-width: 0; }
+    .filter-group:last-of-type { margin-bottom: 0; }
+    .filter-group legend { display: block; padding: 0; margin-bottom: .8rem; font-size: 1.4rem; line-height: 1.9rem; color: #7c8390; letter-spacing: -.04rem; }
+    .segments { display: flex; width: 100%; }
+    .segment { position: relative; flex: 1; min-width: 0; }
+    .segment input { position: absolute; inset: 0; opacity: 0; margin: 0; width: 100%; height: 100%; cursor: pointer; }
+    .segment span { display: flex; align-items: center; justify-content: center; height: 4rem; border: 1px solid #b5bbc2; margin-left: -1px; font-size: 1.5rem; line-height: 1; white-space: nowrap; color: #5a5d64; letter-spacing: -.04rem; }
+    .segment:first-child span { margin-left: 0; border-radius: .15rem 0 0 .15rem; }
+    .segment:last-child span { border-radius: 0 .15rem .15rem 0; }
+    .segment input:checked + span { box-shadow: inset 0 0 0 .14rem #494c51; border-color: #494c51; color: var(--ink); font-weight: 700; position: relative; }
+    .segment input:focus-visible + span { outline: 2px solid #b19c6f; outline-offset: 3px; }
+    .amount-range { display: flex; align-items: center; gap: 1.25rem; }
+    .amount-field { display: flex; align-items: center; border-bottom: .18rem solid #b19c6f; padding-bottom: .7rem; width: calc(50% - 1.65rem); flex: 1; }
+    .amount-field input { width: 100%; min-width: 0; border: 0; border-radius: 0; background: transparent; padding: 0; outline: none; font-weight: 700; font-size: 1.7rem; height: 2.8rem; color: var(--ink); }
+    .amount-field input::placeholder { color: #999; opacity: 1; }
+    .amount-field span { font-size: 1.8rem; font-weight: 700; }
+    .range-dash { font-size: 1.6rem; }
+    .custom-dates { display: flex; align-items: center; gap: .8rem; margin-top: 1rem; }
+    .custom-dates label { flex: 1; min-width: 0; font-size: 1.3rem; color: #747a7e; }
+    .custom-dates input { width: 100%; min-width: 0; font-size: 16px; border: 1px solid #b5bbc2; border-radius: .2rem; padding: .5rem; color: var(--ink); background: #fff; margin-top: .5rem; }
+    .form-error { margin: 1rem 0 0; color: #b73030; font-size: 1.3rem; }
+    body.modal-open { overflow: hidden; }
+    @supports not (height: 100dvh) { .modal-shell { height: calc(100vh - 4.9rem); } }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="header"><button type="button" class="icon-button back" aria-label="뒤로" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3-9 9 9 9"/></svg></button><h1>거래내역조회</h1><div class="header-actions"><button type="button" class="icon-button " aria-label="상담" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="16" rx="5"/><path d="M5 8H3a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h2M19 8h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2M19 17l-4 5-3-1 2-3"/><path d="M9 12q3 3 6 0"/><circle cx="9" cy="9" r=".5"/><circle cx="15" cy="9" r=".5"/></svg></button><button type="button" class="icon-button " aria-label="홈" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 10 10-8 10 8M4 8.5V21h16V8.5M10 21v-7h4v7"/></svg></button><button type="button" class="icon-button " aria-label="메뉴" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h20M2 12h20M2 20h20"/></svg></button></div></header>
+    <section class="account-info" aria-labelledby="account-title">
+      <div class="account-heading"><h2 class="account-title" id="account-title">KB국민ONE통장</h2><button type="button" class="icon-button edit-icon" aria-label="계좌 이름 변경" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="m3 17-1 5 5-1L20 8l-4-4zm14-14 2-2 4 4-2 2z"/></svg></button></div>
+      <div class="account-row"><span class="account-number">699601-04-170401</span><button type="button" class="icon-button account-chevron" aria-label="계좌 선택" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 7 10 10L22 7"/></svg></button><button type="button" class="icon-button settings" aria-label="계좌 설정" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 2-1 3-3 1-3 4 2 2-1 4 3 3 3-1 3 3 3-2 3 1 3-4-1-3 2-3-3-3-3 1-2-3z"/><circle cx="12" cy="12" r="4"/></svg></button></div>
+      <div class="balance"><strong>141,535</strong><span class="won">원</span></div>
+      <div class="available-balance">출금가능금액&nbsp; 141,535 원</div>
+    </section>
+    <div class="buttons" aria-label="계좌 업무"><button type="button" disabled>이체</button><button type="button" disabled>모으기</button><button type="button" disabled>ATM/창구출금</button></div>
+    <nav class="toolbar" aria-label="조회 도구">
+      <button type="button" class="icon-button search-button" aria-label="거래 검색" id="search-toggle" aria-controls="search-dialog" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="m16 16 6 6"/></svg></button>
+      <button type="button" class="filter-button" id="filter-toggle" aria-controls="filter-dialog" aria-expanded="false"><span id="filter-label">6개월 · 전체 · 최신순</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 7 10 10L22 7"/></svg></button>
+      <span class="toolbar-divider" aria-hidden="true"></span>
+      <button type="button" class="icon-button view-button" aria-label="월별 내역 모두 펼치기" id="view-toggle" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v6H3zM3 14h18v6H3z"/></svg></button>
+      <button type="button" class="icon-button calendar-button" aria-label="조회 기간 선택" id="calendar-toggle" aria-controls="filter-dialog" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="18" rx="1"/><path d="M2 10h20M7 1v6M17 1v6"/></svg></button>
+    </nav>
+    <section class="history" aria-label="거래 내역">
+      <div class="months"><span id="period"></span><label class="toggle-balance">잔액표기<span class="switch"><input type="checkbox" id="show-balance" checked><span class="switch-track" aria-hidden="true"></span></span></label></div>
+      <p class="sr-only" id="result-count" role="status" aria-live="polite"></p>
+      <section id="transactions" aria-label="월별 거래 내역"></section>
+      <noscript><p class="empty">거래 내역을 표시하려면 JavaScript를 활성화해 주세요.</p></noscript>
+    </section>
+  </main>
+
+
+  <dialog class="modal-shell" id="search-dialog" aria-labelledby="search-title">
+    <form class="sheet" id="search-form">
+      <header class="sheet-header"><h2 class="sheet-title" id="search-title">검색</h2><button type="button" class="sheet-close" aria-label="닫기" data-close autofocus><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m2 2 20 20M22 2 2 22"/></svg></button></header>
+      <div class="sheet-content search-content">
+        <label class="sr-only" for="search">받는분, 내통장표시, 메모 검색</label>
+        <input class="search-input" type="search" id="search" name="query" maxlength="14" placeholder="받는분,내통장표시,메모 검색" autocomplete="off" aria-describedby="search-hint">
+        <p class="search-hint" id="search-hint"><span class="hint-icon" aria-hidden="true">!</span>한글/영문/숫자 최대 14자까지 입력가능</p>
+      </div>
+      <button class="sheet-submit" type="submit">조회</button>
+    </form>
+  </dialog>
+  <dialog class="modal-shell" id="filter-dialog" aria-labelledby="filter-title">
+    <form class="sheet" id="filter-form">
+      <header class="sheet-header"><h2 class="sheet-title" id="filter-title">조회기간 설정</h2><button type="button" class="sheet-close" aria-label="닫기" data-close autofocus><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m2 2 20 20M22 2 2 22"/></svg></button></header>
+      <div class="sheet-content filter-content">
+        <fieldset class="filter-group"><legend>기간선택</legend><div class="segments"><label class="segment"><input type="radio" name="duration" value="today" ><span>오늘</span></label><label class="segment"><input type="radio" name="duration" value="1" ><span>1개월</span></label><label class="segment"><input type="radio" name="duration" value="3" ><span>3개월</span></label><label class="segment"><input type="radio" name="duration" value="6" checked><span>6개월</span></label><label class="segment"><input type="radio" name="duration" value="custom" ><span>직접입력</span></label></div><div class="custom-dates" id="custom-dates" hidden><label>시작일<input type="date" name="start" id="start-date"></label><label>종료일<input type="date" name="end" id="end-date"></label></div></fieldset>
+        <fieldset class="filter-group"><legend>거래유형</legend><div class="segments"><label class="segment"><input type="radio" name="type" value="all" checked><span>전체</span></label><label class="segment"><input type="radio" name="type" value="deposit" ><span>입금</span></label><label class="segment"><input type="radio" name="type" value="withdrawal" ><span>출금</span></label></div></fieldset>
+        <fieldset class="filter-group"><legend>정렬순서</legend><div class="segments"><label class="segment"><input type="radio" name="sort" value="newest" checked><span>최신순</span></label><label class="segment"><input type="radio" name="sort" value="oldest" ><span>과거순</span></label></div></fieldset>
+        <fieldset class="filter-group"><legend>조회금액</legend><div class="amount-range"><label class="amount-field"><input name="minAmount" id="min-amount" type="text" inputmode="numeric" placeholder="최소" aria-label="최소 조회금액"><span>원</span></label><span class="range-dash" aria-hidden="true">-</span><label class="amount-field"><input name="maxAmount" id="max-amount" type="text" inputmode="numeric" placeholder="최대" aria-label="최대 조회금액"><span>원</span></label></div></fieldset>
+        <p class="form-error" id="filter-error" role="alert" hidden></p>
+      </div>
+      <button class="sheet-submit" type="submit">조회</button>
+    </form>
+  </dialog>
+  <!-- 기존 원본 내역과 사용자가 제공한 거래 내역. 신규 잔액은 2026.05.15 최종 잔액부터 계산. -->
+  <script id="transaction-data" type="application/json">[
+  {
+    "date": "2026.10.13 08:53:00",
+    "description": "씨유(CU)대구폴리텍",
+    "type": "withdrawal",
+    "amount": 2400,
+    "id": 278,
+    "balance": 141535
+  },
+  {
+    "date": "2026.10.13 00:29:00",
+    "description": "유페이개인택시_0",
+    "type": "withdrawal",
+    "amount": 8600,
+    "id": 277,
+    "balance": 143935
+  },
+  {
+    "date": "2026.10.12 16:11:00",
+    "description": "9월교통카드이용",
+    "type": "withdrawal",
+    "amount": 79400,
+    "id": 276,
+    "balance": 152535
+  },
+  {
+    "date": "2026.10.11 12:06:00",
+    "description": "(주)장보고식자재",
+    "type": "withdrawal",
+    "amount": 1490,
+    "id": 275,
+    "balance": 231935
+  },
+  {
+    "date": "2026.10.11 11:32:00",
+    "description": "*15원캐쉬백다이소",
+    "type": "withdrawal",
+    "amount": 2985,
+    "id": 274,
+    "balance": 233425
+  },
+  {
+    "date": "2026.10.10 17:29:00",
+    "description": "이마트24대구달서본",
+    "type": "withdrawal",
+    "amount": 3100,
+    "id": 273,
+    "balance": 236410
+  },
+  {
+    "date": "2026.10.05 21:49:00",
+    "description": "이마트24대구달서본",
+    "type": "withdrawal",
+    "amount": 5900,
+    "id": 272,
+    "balance": 239510
+  },
+  {
+    "date": "2026.10.05 11:13:00",
+    "description": "리터킹본리점",
+    "type": "withdrawal",
+    "amount": 2500,
+    "id": 271,
+    "balance": 245410
+  },
+  {
+    "date": "2026.10.04 17:01:00",
+    "description": "리터킹본리점",
+    "type": "withdrawal",
+    "amount": 1800,
+    "id": 270,
+    "balance": 247910
+  },
+  {
+    "date": "2026.09.28 20:04:00",
+    "description": "세븐일레븐 대구성당래미안점",
+    "type": "withdrawal",
+    "amount": 4200,
+    "id": 269,
+    "balance": 249710
+  },
+  {
+    "date": "2026.09.27 20:22:00",
+    "description": "세븐일레븐 대구성당래미안점",
+    "type": "withdrawal",
+    "amount": 10100,
+    "id": 268,
+    "balance": 253910
+  },
+  {
+    "date": "2026.09.26 18:23:00",
+    "description": "동행복권_정대한",
+    "type": "withdrawal",
+    "amount": 5000,
+    "id": 267,
+    "balance": 264010
+  },
+  {
+    "date": "2026.09.26 15:12:00",
+    "description": "정소영",
+    "type": "withdrawal",
+    "amount": 100000,
+    "id": 266,
+    "balance": 269010
+  },
+  {
+    "id": 279,
+    "date": "2026.09.26 12:39:00",
+    "description": "ATM입금",
+    "type": "deposit",
+    "amount": 200000,
+    "balance": 369010
+  },
+  {
+    "date": "2026.09.25 12:36:00",
+    "description": "메가MGC커피죽전아",
+    "type": "withdrawal",
+    "amount": 1300,
+    "id": 265,
+    "balance": 169010
+  },
+  {
+    "date": "2026.09.23 20:24:00",
+    "description": "세븐일레븐 대구성당래미안점",
+    "type": "withdrawal",
+    "amount": 4600,
+    "id": 264,
+    "balance": 170310
+  },
+  {
+    "date": "2026.09.20 10:24:58",
+    "description": "#KT통 09월-**54-4303",
+    "type": "withdrawal",
+    "amount": 52800,
+    "id": 263,
+    "balance": 174910
+  },
+  {
+    "date": "2026.09.19 17:29:00",
+    "description": "이마트24 대구달서본리점",
+    "type": "withdrawal",
+    "amount": 2300,
+    "id": 262,
+    "balance": 227710
+  },
+  {
+    "date": "2026.09.18 23:24:00",
+    "description": "정영숙,쿠팡사탕값",
+    "type": "deposit",
+    "amount": 23210,
+    "id": 261,
+    "balance": 230010
+  },
+  {
+    "date": "2026.09.18 23:23:00",
+    "description": "쿠팡",
+    "type": "withdrawal",
+    "amount": 23210,
+    "id": 260,
+    "balance": 206800
+  },
+  {
+    "date": "2026.09.17 19:05:00",
+    "description": "써브웨이대구죽전점",
+    "type": "withdrawal",
+    "amount": 8000,
+    "id": 259,
+    "balance": 230010
+  },
+  {
+    "date": "2026.09.17 16:30:00",
+    "description": "이마트24 대구달서본리점",
+    "type": "withdrawal",
+    "amount": 6000,
+    "id": 258,
+    "balance": 238010
+  },
+  {
+    "date": "2026.09.17 15:01:00",
+    "description": "훈련장려금(8)",
+    "type": "deposit",
+    "amount": 69600,
+    "id": 257,
+    "balance": 244010
+  },
+  {
+    "date": "2026.09.16 20:00:00",
+    "description": "세븐일레븐 대구성당래미안점",
+    "type": "withdrawal",
+    "amount": 4200,
+    "id": 256,
+    "balance": 174410
+  },
+  {
+    "date": "2026.09.12 21:38:00",
+    "description": "세븐일레븐 대구성당래미안점",
+    "type": "withdrawal",
+    "amount": 8300,
+    "id": 255,
+    "balance": 178610
+  },
+  {
+    "date": "2026.09.11 20:14:00",
+    "description": "욜로PC방 대구본리직영점",
+    "type": "withdrawal",
+    "amount": 8000,
+    "id": 254,
+    "balance": 186910
+  },
+  {
+    "date": "2026.09.11 20:08:00",
+    "description": "김정현",
+    "type": "withdrawal",
+    "amount": 15500,
+    "id": 253,
+    "balance": 194910
+  },
+  {
+    "date": "2026.09.11 16:57:00",
+    "description": "쿠팡",
+    "type": "withdrawal",
+    "amount": 40200,
+    "id": 252,
+    "balance": 210410
+  },
+  {
+    "date": "2026.09.09 17:07:00",
+    "description": "홈플러스익스프레스 감삼점",
+    "type": "withdrawal",
+    "amount": 9900,
+    "id": 251,
+    "balance": 250610
+  },
+  {
+    "date": "2026.09.08 20:27:00",
+    "description": "이마트24 대구달서본리점",
+    "type": "withdrawal",
+    "amount": 6000,
+    "id": 250,
+    "balance": 260510
+  },
+  {
+    "date": "2026.09.04 22:27:00",
+    "description": "전우창",
+    "type": "withdrawal",
+    "amount": 47300,
+    "id": 249,
+    "balance": 266510
+  },
+  {
+    "date": "2026.09.01 20:00:00",
+    "description": "세븐일레븐 대구성당래미안점",
+    "type": "withdrawal",
+    "amount": 4200,
+    "id": 248,
+    "balance": 313810
+  },
+  {
+    "date": "2026.08.31 22:12:00",
+    "description": "이마트24 대구달서본리점",
+    "type": "withdrawal",
+    "amount": 5800,
+    "id": 247,
+    "balance": 318010
+  },
+  {
+    "date": "2026.08.27 19:51:00",
+    "description": "씨유(CU) 성당래미안 1단지점",
+    "type": "withdrawal",
+    "amount": 4200,
+    "id": 246,
+    "balance": 323810
+  },
+  {
+    "date": "2026.08.26 20:13:00",
+    "description": "지에스25 죽전아이위시점",
+    "type": "withdrawal",
+    "amount": 2900,
+    "id": 245,
+    "balance": 328010
+  },
+  {
+    "date": "2026.08.24 21:53:00",
+    "description": "세븐일레븐 대구성당래미안점",
+    "type": "withdrawal",
+    "amount": 2400,
+    "id": 244,
+    "balance": 330910
+  },
+  {
+    "date": "2026.08.23 10:53:00",
+    "description": "양동우",
+    "type": "withdrawal",
+    "amount": 36300,
+    "id": 243,
+    "balance": 333310
+  },
+  {
+    "date": "2026.08.22 21:26:00",
+    "description": "세븐일레븐 대구성당래미안점",
+    "type": "withdrawal",
+    "amount": 2400,
+    "id": 242,
+    "balance": 369610
+  },
+  {
+    "date": "2026.08.20 18:07:00",
+    "description": "씨유(CU) 성당래미안 1단지점",
+    "type": "withdrawal",
+    "amount": 9900,
+    "id": 241,
+    "balance": 372010
+  },
+  {
+    "date": "2026.08.20 10:24:58",
+    "description": "#KT통 08월-**54-4303",
+    "type": "withdrawal",
+    "amount": 52800,
+    "id": 240,
+    "balance": 381910
+  },
+  {
+    "date": "2026.08.19 22:02:00",
+    "description": "세븐일레븐 대구성당래미안점",
+    "type": "withdrawal",
+    "amount": 5500,
+    "id": 239,
+    "balance": 434710
+  },
+  {
+    "date": "2026.08.18 14:56:00",
+    "description": "세븐일레븐 폴리텍대학대구점",
+    "type": "withdrawal",
+    "amount": 2500,
+    "id": 238,
+    "balance": 440210
+  },
+  {
+    "date": "2026.08.16 19:28:00",
+    "description": "지에스25 죽전아이위시점",
+    "type": "withdrawal",
+    "amount": 2300,
+    "id": 237,
+    "balance": 442710
+  },
+  {
+    "date": "2026.08.16 15:30:00",
+    "description": "이너프헤어(Enuff hair)",
+    "type": "withdrawal",
+    "amount": 18000,
+    "id": 236,
+    "balance": 445010
+  },
+  {
+    "date": "2026.08.16 15:00:00",
+    "description": "ATM입금",
+    "type": "deposit",
+    "amount": 100000,
+    "id": 235,
+    "balance": 463010
+  },
+  {
+    "date": "2026.08.14 22:15:00",
+    "description": "이마트24 대구달서본리점",
+    "type": "withdrawal",
+    "amount": 10800,
+    "id": 234,
+    "balance": 363010
+  },
+  {
+    "date": "2026.08.13 18:34:00",
+    "description": "용가회전훠궈 대구동성로점",
+    "type": "withdrawal",
+    "amount": 25400,
+    "id": 233,
+    "balance": 373810
+  },
+  {
+    "date": "2026.08.13 17:43:00",
+    "description": "7월훈련장려금",
+    "type": "deposit",
+    "amount": 17400,
+    "id": 232,
+    "balance": 399210
+  },
+  {
+    "date": "2026.08.13 17:37:00",
+    "description": "6월훈련장려금",
+    "type": "deposit",
+    "amount": 116000,
+    "id": 231,
+    "balance": 381810
+  },
+  {
+    "date": "2026.08.12 22:33:00",
+    "description": "세븐일레븐 대구성당래미안점",
+    "type": "withdrawal",
+    "amount": 13000,
+    "id": 230,
+    "balance": 265810
+  },
+  {
+    "date": "2026.08.11 19:39:00",
+    "description": "김정규",
+    "type": "withdrawal",
+    "amount": 25400,
+    "id": 229,
+    "balance": 278810
+  },
+  {
+    "date": "2026.08.11 18:23:00",
+    "description": "ATM입금",
+    "type": "deposit",
+    "amount": 100000,
+    "id": 228,
+    "balance": 304210
+  },
+  {
+    "date": "2026.08.10 21:54:00",
+    "description": "이마트24 대구달서본리점",
+    "type": "withdrawal",
+    "amount": 12000,
+    "id": 227,
+    "balance": 204210
+  },
+  {
+    "date": "2026.08.08 16:49:00",
+    "description": "이마트24 대구달서본리점",
+    "type": "withdrawal",
+    "amount": 5000,
+    "id": 226,
+    "balance": 216210
+  },
+  {
+    "date": "2026.08.08 16:04:00",
+    "description": "(주)푸푸에프앤씨 대구지사",
+    "type": "withdrawal",
+    "amount": 27400,
+    "id": 225,
+    "balance": 221210
+  },
+  {
+    "date": "2026.08.05 17:02:00",
+    "description": "세븐일레븐 대구성당래미안점",
+    "type": "withdrawal",
+    "amount": 18650,
+    "id": 224,
+    "balance": 248610
+  },
+  {
+    "date": "2026.08.02 19:19:00",
+    "description": "도리집 죽전본리점",
+    "type": "withdrawal",
+    "amount": 7300,
+    "id": 223,
+    "balance": 267260
+  },
+  {
+    "date": "2026.08.02 15:24:00",
+    "description": "리터킹 본리점",
+    "type": "withdrawal",
+    "amount": 5000,
+    "id": 222,
+    "balance": 274560
+  },
+  {
+    "date": "2026.08.01 21:02:00",
+    "description": "ATM입금",
+    "type": "deposit",
+    "amount": 100000,
+    "id": 221,
+    "balance": 279560
+  },
+  {
+    "date": "2026.08.01 21:00:00",
+    "description": "이마트24 대구달서본리점",
+    "type": "withdrawal",
+    "amount": 3300,
+    "id": 220,
+    "balance": 179560
+  },
+  {
+    "date": "2026.07.31 19:45:00",
+    "description": "이마트24 대구달서본리점",
+    "type": "withdrawal",
+    "amount": 4200,
+    "id": 219,
+    "balance": 182860
+  },
+  {
+    "date": "2026.07.30 20:15:00",
+    "description": "이마트24 대구달서본리점",
+    "type": "withdrawal",
+    "amount": 11000,
+    "id": 218,
+    "balance": 187060
+  },
+  {
+    "date": "2026.07.29 21:11:00",
+    "description": "세븐일레븐 대구성당래미안점",
+    "type": "withdrawal",
+    "amount": 13500,
+    "id": 217,
+    "balance": 198060
+  },
+  {
+    "date": "2026.07.27 16:56:00",
+    "description": "이기문",
+    "type": "withdrawal",
+    "amount": 10000,
+    "id": 216,
+    "balance": 211560
+  },
+  {
+    "date": "2026.07.27 14:40:00",
+    "description": "욜로PC방 대구본리직영점",
+    "type": "withdrawal",
+    "amount": 4500,
+    "id": 215,
+    "balance": 221560
+  },
+  {
+    "date": "2026.07.25 13:18:00",
+    "description": "욜로PC방 대구본리직영점",
+    "type": "withdrawal",
+    "amount": 17500,
+    "id": 214,
+    "balance": 226060
+  },
+  {
+    "date": "2026.07.24 19:51:00",
+    "description": "이마트24 대구달서본리점",
+    "type": "withdrawal",
+    "amount": 11000,
+    "id": 213,
+    "balance": 243560
+  },
+  {
+    "date": "2026.07.23 17:57:00",
+    "description": "ATM입금",
+    "type": "deposit",
+    "amount": 100000,
+    "id": 212,
+    "balance": 254560
+  },
+  {
+    "date": "2026.07.22 21:19:00",
+    "description": "이마트24 대구달서본리점",
+    "type": "withdrawal",
+    "amount": 8300,
+    "id": 211,
+    "balance": 154560
+  },
+  {
+    "date": "2026.07.22 18:15:00",
+    "description": "김선돼지국밥 죽전직영점",
+    "type": "withdrawal",
+    "amount": 29000,
+    "id": 210,
+    "balance": 162860
+  },
+  {
+    "date": "2026.07.22 16:48:00",
+    "description": "리터킹 본리점",
+    "type": "withdrawal",
+    "amount": 1800,
+    "id": 209,
+    "balance": 191860
+  },
+  {
+    "date": "2026.07.20 18:40:00",
+    "description": "영만치킨찜닭",
+    "type": "withdrawal",
+    "amount": 12000,
+    "id": 208,
+    "balance": 193660
+  },
+  {
+    "date": "2026.07.20 10:24:58",
+    "description": "#KT통 07월-**54-4303",
+    "type": "withdrawal",
+    "amount": 52800,
+    "id": 207,
+    "balance": 205660
+  },
+  {
+    "date": "2026.07.19 14:12:00",
+    "description": "ATM입금",
+    "type": "deposit",
+    "amount": 150000,
+    "id": 206,
+    "balance": 258460
+  },
+  {
+    "date": "2026.07.19 12:48:00",
+    "description": "리터킹 본리점",
+    "type": "withdrawal",
+    "amount": 2500,
+    "id": 205,
+    "balance": 108460
+  },
+  {
+    "date": "2026.07.17 21:28:00",
+    "description": "세븐일레븐 대구성당래미안점",
+    "type": "withdrawal",
+    "amount": 5500,
+    "id": 204,
+    "balance": 110960
+  },
+  {
+    "date": "2026.07.17 19:51:00",
+    "description": "토스 김정현",
+    "type": "withdrawal",
+    "amount": 24000,
+    "id": 203,
+    "balance": 116460
+  },
+  {
+    "date": "2026.07.16 21:24:00",
+    "description": "이마트24대구달서본리점",
+    "type": "withdrawal",
+    "amount": 5500,
+    "id": 202,
+    "balance": 140460
+  },
+  {
+    "date": "2026.07.16 20:38:00",
+    "description": "전우창",
+    "type": "withdrawal",
+    "amount": 26000,
+    "id": 201,
+    "balance": 145960
+  },
+  {
+    "date": "2026.07.16 20:30:00",
+    "description": "김정규",
+    "type": "withdrawal",
+    "amount": 13000,
+    "id": 200,
+    "balance": 171960
+  },
+  {
+    "date": "2026.07.16 17:55:00",
+    "description": "ATM입금",
+    "type": "deposit",
+    "amount": 170000,
+    "id": 199,
+    "balance": 184960
+  },
+  {
+    "date": "2026.07.13 14:22:00",
+    "description": "버거킹대구두류점",
+    "type": "withdrawal",
+    "amount": 7500,
+    "id": 198,
+    "balance": 14960
+  },
+  {
+    "date": "2026.07.12 15:16:00",
+    "description": "베스킨라빈스본리점",
+    "type": "withdrawal",
+    "amount": 500,
+    "id": 197,
+    "balance": 22460
+  },
+  {
+    "date": "2026.07.10 13:33:00",
+    "description": "리터킹본리점",
+    "type": "withdrawal",
+    "amount": 5500,
+    "id": 196,
+    "balance": 22960
+  },
+  {
+    "date": "2026.07.09 21:06:00",
+    "description": "정영숙,운동화구매",
+    "type": "deposit",
+    "amount": 69000,
+    "id": 195,
+    "balance": 28460
+  },
+  {
+    "date": "2026.07.09 21:05:00",
+    "description": "쿠팡",
+    "type": "withdrawal",
+    "amount": 69000,
+    "id": 194,
+    "balance": -40540
+  },
+  {
+    "date": "2026.07.08 21:39:00",
+    "description": "정영숙",
+    "type": "deposit",
+    "amount": 19000,
+    "id": 193,
+    "balance": 28460
+  },
+  {
+    "date": "2026.07.08 21:37:00",
+    "description": "쿠팡",
+    "type": "withdrawal",
+    "amount": 18500,
+    "id": 192,
+    "balance": 9460
+  },
+  {
+    "date": "2026.07.08 19:21:00",
+    "description": "애슐리월배점",
+    "type": "withdrawal",
+    "amount": 25900,
+    "id": 191,
+    "balance": 27960
+  },
+  {
+    "date": "2026.07.06 18:10:00",
+    "description": "이마트24대구달서본",
+    "type": "withdrawal",
+    "amount": 2200,
+    "id": 190,
+    "balance": 53860
+  },
+  {
+    "date": "2026.07.06 12:34:00",
+    "description": "정영숙",
+    "type": "deposit",
+    "amount": 20000,
+    "id": 189,
+    "balance": 56060
+  },
+  {
+    "date": "2026.07.06 12:33:00",
+    "description": "쿠팡",
+    "type": "withdrawal",
+    "amount": 19800,
+    "id": 188,
+    "balance": 36060
+  },
+  {
+    "date": "2026.07.03 23:10:00",
+    "description": "정영숙",
+    "type": "deposit",
+    "amount": 9000,
+    "id": 187,
+    "balance": 55860
+  },
+  {
+    "date": "2026.07.03 23:09:00",
+    "description": "쿠팡",
+    "type": "withdrawal",
+    "amount": 8900,
+    "id": 186,
+    "balance": 46860
+  },
+  {
+    "date": "2026.07.03 18:45:00",
+    "description": "미카도스시대구본리",
+    "type": "withdrawal",
+    "amount": 36100,
+    "id": 185,
+    "balance": 55760
+  },
+  {
+    "date": "2026.07.02 12:51:00",
+    "description": "범물본가국수중리점",
+    "type": "withdrawal",
+    "amount": 7500,
+    "id": 184,
+    "balance": 91860
+  },
+  {
+    "date": "2026.06.30 21:49:00",
+    "description": "명량시대쌀핫도그감",
+    "type": "withdrawal",
+    "amount": 2800,
+    "id": 183,
+    "balance": 99360
+  },
+  {
+    "date": "2026.06.24 18:59:00",
+    "description": "정영숙",
+    "type": "deposit",
+    "amount": 20000,
+    "id": 182,
+    "balance": 102160
+  },
+  {
+    "date": "2026.06.24 18:58:00",
+    "description": "쿠팡",
+    "type": "withdrawal",
+    "amount": 19800,
+    "id": 181,
+    "balance": 82160
+  },
+  {
+    "date": "2026.06.22 18:02:00",
+    "description": "쿠팡이츠",
+    "type": "withdrawal",
+    "amount": 32500,
+    "id": 180,
+    "balance": 101960
+  },
+  {
+    "date": "2026.06.21 20:22:00",
+    "description": "양동우",
+    "type": "withdrawal",
+    "amount": 53700,
+    "id": 179,
+    "balance": 134460
+  },
+  {
+    "date": "2026.06.20 10:24:58",
+    "description": "#KT통 06월-**54-4303",
+    "type": "withdrawal",
+    "amount": 52800,
+    "id": 178,
+    "balance": 188160
+  },
+  {
+    "date": "2026.06.17 09:42:00",
+    "description": "정영숙",
+    "type": "deposit",
+    "amount": 21000,
+    "id": 177,
+    "balance": 240960
+  },
+  {
+    "date": "2026.06.17 09:41:00",
+    "description": "쿠팡",
+    "type": "withdrawal",
+    "amount": 21000,
+    "id": 176,
+    "balance": 219960
+  },
+  {
+    "date": "2026.06.15 11:53:00",
+    "description": "쿠팡",
+    "type": "withdrawal",
+    "amount": 8400,
+    "id": 175,
+    "balance": 240960
+  },
+  {
+    "date": "2026.06.04 17:00:00",
+    "description": "정영숙",
+    "type": "deposit",
+    "amount": 17000,
+    "id": 174,
+    "balance": 249360
+  },
+  {
+    "date": "2026.06.04 16:59:00",
+    "description": "쿠팡",
+    "type": "withdrawal",
+    "amount": 16800,
+    "id": 173,
+    "balance": 232360
+  },
+  {
+    "date": "2026.06.03 12:02:00",
+    "description": "한나식빵 감삼점",
+    "type": "withdrawal",
+    "amount": 11000,
+    "id": 172,
+    "balance": 249160
+  },
+  {
+    "date": "2026.06.03 11:54:00",
+    "description": "하삼동커피",
+    "type": "withdrawal",
+    "amount": 3000,
+    "id": 171,
+    "balance": 260160
+  },
+  {
+    "date": "2026.06.02 17:57:00",
+    "description": "멘야토류",
+    "type": "withdrawal",
+    "amount": 12000,
+    "id": 170,
+    "balance": 263160
+  },
+  {
+    "date": "2026.05.29 20:32:00",
+    "description": "정영숙",
+    "type": "deposit",
+    "amount": 65000,
+    "id": 169,
+    "balance": 275160
+  },
+  {
+    "date": "2026.05.29 20:31:00",
+    "description": "쿠팡",
+    "type": "withdrawal",
+    "amount": 64300,
+    "id": 168,
+    "balance": 210160
+  },
+  {
+    "date": "2026.05.29 17:49:00",
+    "description": "이마트24 대구달서본리점",
+    "type": "withdrawal",
+    "amount": 11000,
+    "id": 167,
+    "balance": 274460
+  },
+  {
+    "date": "2026.05.28 19:35:00",
+    "description": "피자스쿨감삼점",
+    "type": "withdrawal",
+    "amount": 10900,
+    "id": 166,
+    "balance": 285460
+  },
+  {
+    "date": "2026.05.27 15:18:00",
+    "description": "쿠팡",
+    "type": "withdrawal",
+    "amount": 9640,
+    "id": 165,
+    "balance": 296360
+  },
+  {
+    "date": "2026.05.26 22:09:00",
+    "description": "쿠팡",
+    "type": "withdrawal",
+    "amount": 19450,
+    "id": 164,
+    "balance": 306000
+  },
+  {
+    "date": "2026.05.24 22:41:00",
+    "description": "정영숙",
+    "type": "deposit",
+    "amount": 66000,
+    "id": 163,
+    "balance": 325450
+  },
+  {
+    "date": "2026.05.24 22:40:00",
+    "description": "쿠팡",
+    "type": "withdrawal",
+    "amount": 65410,
+    "id": 162,
+    "balance": 259450
+  },
+  {
+    "date": "2026.05.24 20:30:00",
+    "description": "지정현",
+    "type": "deposit",
+    "amount": 44000,
+    "id": 161,
+    "balance": 324860
+  },
+  {
+    "date": "2026.05.23 23:41:00",
+    "description": "김순진(압축팩구매비",
+    "type": "deposit",
+    "amount": 10000,
+    "id": 160,
+    "balance": 280860
+  },
+  {
+    "date": "2026.05.20 14:34:00",
+    "description": "김순진(생활비)",
+    "type": "deposit",
+    "amount": 200000,
+    "id": 159,
+    "balance": 270860
+  },
+  {
+    "date": "2026.05.20 10:24:58",
+    "description": "#KT통 05월-**54-4303",
+    "type": "withdrawal",
+    "amount": 52800,
+    "id": 158,
+    "balance": 70860
+  },
+  {
+    "date": "2026.05.17 12:29:00",
+    "description": "리터킹 본리점",
+    "type": "withdrawal",
+    "amount": 3100,
+    "id": 157,
+    "balance": 123660
+  },
+  {
+    "id": 0,
+    "date": "2026.05.15 18:25:51",
+    "description": "CU 죽전역태왕아너스점",
+    "type": "withdrawal",
+    "amount": 13000,
+    "balance": 126760
+  },
+  {
+    "id": 1,
+    "date": "2026.05.15 18:01:29",
+    "description": "찜닭의진심",
+    "type": "withdrawal",
+    "amount": 26000,
+    "balance": 139760
+  },
+  {
+    "id": 2,
+    "date": "2026.05.15 13:27:17",
+    "description": "진재훈",
+    "type": "deposit",
+    "amount": 7000,
+    "balance": 165760
+  },
+  {
+    "id": 5,
+    "date": "2026.05.15 12:58:16",
+    "description": "컴포즈커피 서대구화성파크점",
+    "type": "withdrawal",
+    "amount": 1300,
+    "balance": 144760
+  },
+  {
+    "id": 3,
+    "date": "2026.05.15 12:55:47",
+    "description": "김성현",
+    "type": "deposit",
+    "amount": 7000,
+    "balance": 158760
+  },
+  {
+    "id": 4,
+    "date": "2026.05.15 12:50:25",
+    "description": "김지성",
+    "type": "deposit",
+    "amount": 7000,
+    "balance": 151760
+  },
+  {
+    "id": 6,
+    "date": "2026.05.14 23:25:55",
+    "description": "유페이 개인택시_0",
+    "type": "withdrawal",
+    "amount": 9100,
+    "balance": 146060
+  },
+  {
+    "id": 7,
+    "date": "2026.05.14 17:25:40",
+    "description": "지에스(GS)25 서대구화성파크점",
+    "type": "withdrawal",
+    "amount": 28400,
+    "balance": 155160
+  },
+  {
+    "id": 8,
+    "date": "2026.05.13 15:25:53",
+    "description": "정영숙",
+    "type": "deposit",
+    "amount": 10000,
+    "balance": 183560
+  },
+  {
+    "id": 9,
+    "date": "2026.05.13 15:23:28",
+    "description": "쿠팡",
+    "type": "withdrawal",
+    "amount": 9900,
+    "balance": 173560
+  },
+  {
+    "id": 10,
+    "date": "2026.05.11 19:21:07",
+    "description": "정영숙",
+    "type": "deposit",
+    "amount": 4500,
+    "balance": 183460
+  },
+  {
+    "id": 11,
+    "date": "2026.05.11 18:34:39",
+    "description": "기백분식토스트",
+    "type": "withdrawal",
+    "amount": 10600,
+    "balance": 178960
+  },
+  {
+    "id": 12,
+    "date": "2026.05.10 13:14:15",
+    "description": "KPASS#04월교통비",
+    "type": "withdrawal",
+    "amount": 69450,
+    "balance": 189560
+  },
+  {
+    "id": 13,
+    "date": "2026.05.08 18:36:49",
+    "description": "땅스부대찌개 두류종합시장점",
+    "type": "deposit",
+    "amount": 15500,
+    "balance": 259010
+  },
+  {
+    "id": 14,
+    "date": "2026.05.07 18:40:16",
+    "description": "CU성당래미안1단지점",
+    "type": "withdrawal",
+    "amount": 13900,
+    "balance": 274510
+  },
+  {
+    "id": 15,
+    "date": "2026.05.05 16:11:32",
+    "description": "GS죽전아이위시",
+    "type": "withdrawal",
+    "amount": 10000,
+    "balance": 288410
+  },
+  {
+    "id": 16,
+    "date": "2026.05.05 15:41:39",
+    "description": "덤브치킨 대구장기점",
+    "type": "withdrawal",
+    "amount": 10900,
+    "balance": 298410
+  },
+  {
+    "id": 17,
+    "date": "2026.05.05 14:03:22",
+    "description": "리터킹 본리점",
+    "type": "withdrawal",
+    "amount": 1800,
+    "balance": 309310
+  },
+  {
+    "id": 18,
+    "date": "2026.05.04 19:45:21",
+    "description": "이마트24대구달서본리점",
+    "type": "withdrawal",
+    "amount": 10000,
+    "balance": 311110
+  },
+  {
+    "id": 19,
+    "date": "2026.05.04 19:41:45",
+    "description": "옛날손만두",
+    "type": "withdrawal",
+    "amount": 5000,
+    "balance": 321110
+  },
+  {
+    "id": 20,
+    "date": "2026.05.04 14:57:59",
+    "description": "정영숙",
+    "type": "deposit",
+    "amount": 26000,
+    "balance": 326110
+  },
+  {
+    "id": 21,
+    "date": "2026.05.04 14:56:23",
+    "description": "쿠팡",
+    "type": "withdrawal",
+    "amount": 25930,
+    "balance": 300110
+  },
+  {
+    "id": 22,
+    "date": "2026.05.03 12:28:25",
+    "description": "케이찹사라다 죽전본리점",
+    "type": "withdrawal",
+    "amount": 9700,
+    "balance": 326040
+  },
+  {
+    "id": 23,
+    "date": "2026.05.02 16:24:31",
+    "description": "라멘다이스키보이즈",
+    "type": "withdrawal",
+    "amount": 13500,
+    "balance": 335740
+  },
+  {
+    "id": 24,
+    "date": "2026.05.01 19:13:28",
+    "description": "김지성",
+    "type": "withdrawal",
+    "amount": 28800,
+    "balance": 349240
+  },
+  {
+    "id": 25,
+    "date": "2026.04.29 15:00:28",
+    "description": "쿠팡",
+    "type": "withdrawal",
+    "amount": 3300,
+    "balance": 378040
+  },
+  {
+    "id": 26,
+    "date": "2026.04.28 18:55:13",
+    "description": "배달의민족",
+    "type": "withdrawal",
+    "amount": 11000,
+    "balance": 381340
+  },
+  {
+    "id": 27,
+    "date": "2026.04.25 20:33:51",
+    "description": "GS죽전아이위시",
+    "type": "withdrawal",
+    "amount": 15000,
+    "balance": 392340
+  },
+  {
+    "id": 28,
+    "date": "2026.04.24 12:20:09",
+    "description": "정영숙",
+    "type": "deposit",
+    "amount": 6500,
+    "balance": 407340
+  },
+  {
+    "id": 29,
+    "date": "2026.04.24 12:19:26",
+    "description": "쿠팡",
+    "type": "withdrawal",
+    "amount": 6500,
+    "balance": 400840
+  },
+  {
+    "id": 30,
+    "date": "2026.04.22 12:51:39",
+    "description": "정영숙",
+    "type": "deposit",
+    "amount": 28500,
+    "balance": 407340
+  },
+  {
+    "id": 31,
+    "date": "2026.04.22 12:50:16",
+    "description": "쿠팡",
+    "type": "withdrawal",
+    "amount": 28380,
+    "balance": 378840
+  },
+  {
+    "id": 32,
+    "date": "2026.04.21 09:41:46",
+    "description": "쿠팡와우월회비",
+    "type": "withdrawal",
+    "amount": 7890,
+    "balance": 407220
+  },
+  {
+    "id": 33,
+    "date": "2026.04.20 10:24:58",
+    "description": "#KT통 04월-**54-4303",
+    "type": "withdrawal",
+    "amount": 52800,
+    "balance": 415110
+  },
+  {
+    "id": 34,
+    "date": "2026.04.18 13:04:49",
+    "description": "김재연",
+    "type": "deposit",
+    "amount": 30950,
+    "balance": 467910
+  },
+  {
+    "id": 35,
+    "date": "2026.04.18 13:00:27",
+    "description": "지정현",
+    "type": "deposit",
+    "amount": 30950,
+    "balance": 436960
+  },
+  {
+    "id": 36,
+    "date": "2026.04.17 21:52:38",
+    "description": "김정규",
+    "type": "deposit",
+    "amount": 30950,
+    "balance": 406010
+  },
+  {
+    "id": 37,
+    "date": "2026.04.17 21:52:02",
+    "description": "CJ푸드빌(주)빕스대구수성교점",
+    "type": "withdrawal",
+    "amount": 123800,
+    "balance": 375060
+  },
+  {
+    "id": 38,
+    "date": "2026.04.16 13:16:50",
+    "description": "3월훈련장려지급",
+    "type": "deposit",
+    "amount": 116000,
+    "balance": 498860
+  },
+  {
+    "id": 39,
+    "date": "2026.04.15 11:51:12",
+    "description": "쿠팡",
+    "type": "withdrawal",
+    "amount": 38250,
+    "balance": 382860
+  },
+  {
+    "id": 40,
+    "date": "2026.04.14 19:08:13",
+    "description": "김순진",
+    "type": "deposit",
+    "amount": 300000,
+    "balance": 421110
+  },
+  {
+    "id": 41,
+    "date": "2026.04.10 12:40:25",
+    "description": "KPASS#03월교통비",
+    "type": "withdrawal",
+    "amount": 63000,
+    "balance": 121110
+  },
+  {
+    "id": 42,
+    "date": "2026.04.02 23:33:37",
+    "description": "정영숙",
+    "type": "deposit",
+    "amount": 13480,
+    "balance": 184110
+  },
+  {
+    "id": 43,
+    "date": "2026.04.02 23:32:29",
+    "description": "쿠팡",
+    "type": "withdrawal",
+    "amount": 13480,
+    "balance": 170630
+  },
+  {
+    "id": 44,
+    "date": "2026.04.02 20:50:03",
+    "description": "쿠팡이츠",
+    "type": "withdrawal",
+    "amount": 11000,
+    "balance": 184110
+  },
+  {
+    "id": 45,
+    "date": "2026.03.29 13:18:10",
+    "description": "쿠쿠몰",
+    "type": "withdrawal",
+    "amount": 65000,
+    "balance": 195110
+  },
+  {
+    "id": 46,
+    "date": "2026.03.29 13:16:19",
+    "description": "정소영",
+    "type": "deposit",
+    "amount": 65000,
+    "balance": 260110
+  },
+  {
+    "id": 47,
+    "date": "2026.03.24 19:18:27",
+    "description": "정영숙",
+    "type": "deposit",
+    "amount": 18000,
+    "balance": 195110
+  },
+  {
+    "id": 48,
+    "date": "2026.03.24 19:16:19",
+    "description": "쿠팡",
+    "type": "withdrawal",
+    "amount": 18000,
+    "balance": 177110
+  },
+  {
+    "id": 49,
+    "date": "2026.03.23 19:36:20",
+    "description": "김순진",
+    "type": "deposit",
+    "amount": 40000,
+    "balance": 195110
+  },
+  {
+    "id": 50,
+    "date": "2026.03.23 18:49:43",
+    "description": "배달의민족",
+    "type": "withdrawal",
+    "amount": 36000,
+    "balance": 155110
+  },
+  {
+    "id": 51,
+    "date": "2026.03.21 09:41:19",
+    "description": "쿠팡와우월회비",
+    "type": "withdrawal",
+    "amount": 7890,
+    "balance": 191110
+  },
+  {
+    "id": 52,
+    "date": "2026.03.20 18:49:43",
+    "description": "본가축산",
+    "type": "withdrawal",
+    "amount": 10000,
+    "balance": 199000
+  },
+  {
+    "id": 53,
+    "date": "2026.03.20 18:43:50",
+    "description": "마트 프라임",
+    "type": "withdrawal",
+    "amount": 2900,
+    "balance": 209000
+  },
+  {
+    "id": 54,
+    "date": "2026.03.20 13:34:21",
+    "description": "#KT통 03월-**54-4303",
+    "type": "withdrawal",
+    "amount": 52800,
+    "balance": 211900
+  },
+  {
+    "id": 55,
+    "date": "2026.03.18 22:21:23",
+    "description": "이래은",
+    "type": "withdrawal",
+    "amount": 20500,
+    "balance": 264700
+  },
+  {
+    "id": 56,
+    "date": "2026.03.17 18:48:33",
+    "description": "정영숙",
+    "type": "deposit",
+    "amount": 28400,
+    "balance": 285200
+  },
+  {
+    "id": 57,
+    "date": "2026.03.17 18:46:11",
+    "description": "쿠팡",
+    "type": "withdrawal",
+    "amount": 28400,
+    "balance": 256800
+  },
+  {
+    "id": 58,
+    "date": "2026.03.17 10:56:33",
+    "description": "양동우",
+    "type": "withdrawal",
+    "amount": 24000,
+    "balance": 285200
+  },
+  {
+    "id": 59,
+    "date": "2026.03.17 08:40:42",
+    "description": "양동우",
+    "type": "withdrawal",
+    "amount": 34000,
+    "balance": 309200
+  },
+  {
+    "id": 60,
+    "date": "2026.03.16 13:39:59",
+    "description": "컴포즈커피 서대구화성파크점",
+    "type": "withdrawal",
+    "amount": 1800,
+    "balance": 343200
+  },
+  {
+    "id": 61,
+    "date": "2026.03.16 11:50:19",
+    "description": "쿠팡",
+    "type": "withdrawal",
+    "amount": 7930,
+    "balance": 345000
+  },
+  {
+    "id": 63,
+    "date": "2026.03.15 21:07:55",
+    "description": "케밥킹(KEBABKING)",
+    "type": "withdrawal",
+    "amount": 12000,
+    "balance": 336930
+  },
+  {
+    "id": 62,
+    "date": "2026.03.15 20:58:52",
+    "description": "김정규",
+    "type": "deposit",
+    "amount": 16000,
+    "balance": 352930
+  },
+  {
+    "id": 64,
+    "date": "2026.03.14 18:57:16",
+    "description": "김정규",
+    "type": "withdrawal",
+    "amount": 3200,
+    "balance": 348930
+  },
+  {
+    "id": 65,
+    "date": "2026.03.13 13:06:40",
+    "description": "커피콩(coffe cong)",
+    "type": "withdrawal",
+    "amount": 1500,
+    "balance": 352130
+  },
+  {
+    "id": 66,
+    "date": "2026.03.13 12:58:26",
+    "description": "다이소대구평리광명네거리점",
+    "type": "withdrawal",
+    "amount": 1000,
+    "balance": 353630
+  },
+  {
+    "id": 67,
+    "date": "2026.03.12 23:10:09",
+    "description": "정영숙",
+    "type": "deposit",
+    "amount": 45000,
+    "balance": 354630
+  },
+  {
+    "id": 68,
+    "date": "2026.03.12 23:06:23",
+    "description": "쿠팡",
+    "type": "withdrawal",
+    "amount": 44900,
+    "balance": 309630
+  },
+  {
+    "id": 69,
+    "date": "2026.03.12 08:35:39",
+    "description": "레프트뱅크 서대구역화성파크점",
+    "type": "withdrawal",
+    "amount": 2800,
+    "balance": 354530
+  },
+  {
+    "id": 70,
+    "date": "2026.03.11 23:12:52",
+    "description": "정영숙",
+    "type": "deposit",
+    "amount": 26000,
+    "balance": 357330
+  },
+  {
+    "id": 71,
+    "date": "2026.03.11 23:11:28",
+    "description": "펀키스",
+    "type": "withdrawal",
+    "amount": 25900,
+    "balance": 331330
+  },
+  {
+    "id": 72,
+    "date": "2026.03.11 23:06:11",
+    "description": "쿠팡",
+    "type": "withdrawal",
+    "amount": 10000,
+    "balance": 357230
+  },
+  {
+    "id": 73,
+    "date": "2026.03.11 19:29:05",
+    "description": "정영숙",
+    "type": "deposit",
+    "amount": 13000,
+    "balance": 367230
+  },
+  {
+    "id": 74,
+    "date": "2026.03.11 19:20:59",
+    "description": "쿠팡",
+    "type": "withdrawal",
+    "amount": 12750,
+    "balance": 354230
+  },
+  {
+    "id": 75,
+    "date": "2026.03.11 13:25:18",
+    "description": "(주)에스닷",
+    "type": "withdrawal",
+    "amount": 12800,
+    "balance": 366980
+  },
+  {
+    "id": 76,
+    "date": "2026.03.11 08:29:10",
+    "description": "레프트뱅크 서대구역화성파크점",
+    "type": "withdrawal",
+    "amount": 2800,
+    "balance": 379780
+  },
+  {
+    "id": 77,
+    "date": "2026.03.10 21:50:55",
+    "description": "정영숙",
+    "type": "deposit",
+    "amount": 16000,
+    "balance": 382580
+  },
+  {
+    "id": 78,
+    "date": "2026.03.10 21:50:40",
+    "description": "쿠팡",
+    "type": "withdrawal",
+    "amount": 15900,
+    "balance": 366580
+  },
+  {
+    "id": 79,
+    "date": "2026.03.10 17:46:56",
+    "description": "버거킹죽전네거리(DT점)",
+    "type": "withdrawal",
+    "amount": 15900,
+    "balance": 349980
+  },
+  {
+    "id": 80,
+    "date": "2026.03.10 12:52:39",
+    "description": "다이소대구평리광명네거리점",
+    "type": "withdrawal",
+    "amount": 5000,
+    "balance": 361580
+  },
+  {
+    "id": 81,
+    "date": "2026.03.10 08:29:21",
+    "description": "레프트뱅크 서대구역화성파크점",
+    "type": "withdrawal",
+    "amount": 2000,
+    "balance": 366580
+  },
+  {
+    "id": 82,
+    "date": "2026.03.09 18:11:03",
+    "description": "빵꾸똥꾸문구야 대구본리점",
+    "type": "withdrawal",
+    "amount": 6900,
+    "balance": 368580
+  },
+  {
+    "id": 83,
+    "date": "2026.03.09 08:36:20",
+    "description": "컴포즈커피 서대구화성파크점",
+    "type": "withdrawal",
+    "amount": 3000,
+    "balance": 375480
+  },
+  {
+    "id": 84,
+    "date": "2026.03.06 12:40:16",
+    "description": "레프트뱅크 서대구화성파크점",
+    "type": "withdrawal",
+    "amount": 2000,
+    "balance": 378480
+  },
+  {
+    "id": 85,
+    "date": "2026.03.05 08:31:10",
+    "description": "레프트뱅크 서대구화성파크점",
+    "type": "withdrawal",
+    "amount": 2000,
+    "balance": 380480
+  },
+  {
+    "id": 86,
+    "date": "2026.03.01 17:49:14",
+    "description": "쿠팡",
+    "type": "withdrawal",
+    "amount": 7420,
+    "balance": 382480
+  },
+  {
+    "id": 87,
+    "date": "2026.02.25 19:22:33",
+    "description": "기백분식토스트",
+    "type": "withdrawal",
+    "amount": 6300,
+    "balance": 389900
+  },
+  {
+    "id": 88,
+    "date": "2026.02.25 18:50:47",
+    "description": "GS25죽전아이위시",
+    "type": "withdrawal",
+    "amount": 11000,
+    "balance": 396200
+  },
+  {
+    "id": 89,
+    "date": "2026.02.24 20:23:02",
+    "description": "옛날손만두",
+    "type": "withdrawal",
+    "amount": 10000,
+    "balance": 407200
+  },
+  {
+    "id": 90,
+    "date": "2026.02.21 11:40:07",
+    "description": "동행복권_정대한",
+    "type": "withdrawal",
+    "amount": 5000,
+    "balance": 417200
+  },
+  {
+    "id": 91,
+    "date": "2026.02.20 10:34:44",
+    "description": "#KT통 02월-**54-4303",
+    "type": "withdrawal",
+    "amount": 52800,
+    "balance": 422200
+  },
+  {
+    "id": 92,
+    "date": "2026.02.18 19:47:59",
+    "description": "지정현",
+    "type": "withdrawal",
+    "amount": 27000,
+    "balance": 475000
+  },
+  {
+    "id": 93,
+    "date": "2026.02.17 14:29:13",
+    "description": "리터킹본리점",
+    "type": "withdrawal",
+    "amount": 3000,
+    "balance": 502000
+  },
+  {
+    "id": 94,
+    "date": "2026.02.15 15:20:22",
+    "description": "투썸플레이스대구죽",
+    "type": "withdrawal",
+    "amount": 1600,
+    "balance": 505000
+  },
+  {
+    "id": 95,
+    "date": "2026.02.14 22:10:55",
+    "description": "양동우",
+    "type": "withdrawal",
+    "amount": 25081,
+    "balance": 506600
+  },
+  {
+    "id": 96,
+    "date": "2026.02.13 20:15:03",
+    "description": "정영숙",
+    "type": "deposit",
+    "amount": 70000,
+    "balance": 531681
+  },
+  {
+    "id": 97,
+    "date": "2026.02.13 19:47:10",
+    "description": "본가축산",
+    "type": "withdrawal",
+    "amount": 10000,
+    "balance": 461681
+  },
+  {
+    "id": 98,
+    "date": "2026.02.13 19:25:34",
+    "description": "명랑부대찌개AND낙곱",
+    "type": "withdrawal",
+    "amount": 59800,
+    "balance": 471681
+  },
+  {
+    "id": 99,
+    "date": "2026.02.12 12:06:49",
+    "description": "정영숙",
+    "type": "deposit",
+    "amount": 34500,
+    "balance": 531481
+  },
+  {
+    "id": 100,
+    "date": "2026.02.12 12:05:27",
+    "description": "쿠팡",
+    "type": "withdrawal",
+    "amount": 34380,
+    "balance": 496981
+  },
+  {
+    "id": 101,
+    "date": "2026.02.05 22:09:17",
+    "description": "정영숙",
+    "type": "deposit",
+    "amount": 18000,
+    "balance": 531361
+  },
+  {
+    "id": 102,
+    "date": "2026.02.05 22:08:58",
+    "description": "쿠팡",
+    "type": "withdrawal",
+    "amount": 17450,
+    "balance": 513361
+  },
+  {
+    "id": 103,
+    "date": "2026.02.03 21:25:11",
+    "description": "동행복권_정대한",
+    "type": "withdrawal",
+    "amount": 5000,
+    "balance": 530811
+  },
+  {
+    "id": 104,
+    "date": "2026.02.03 13:09:35",
+    "description": "세븐일레븐대구호산",
+    "type": "withdrawal",
+    "amount": 3900,
+    "balance": 535811
+  },
+  {
+    "id": 105,
+    "date": "2026.01.27 18:06:35",
+    "description": "김순진(족발아귀찜비",
+    "type": "deposit",
+    "amount": 110000,
+    "balance": 539711
+  },
+  {
+    "id": 106,
+    "date": "2026.01.27 17:57:13",
+    "description": "쿠팡이츠",
+    "type": "withdrawal",
+    "amount": 62000,
+    "balance": 429711
+  },
+  {
+    "id": 107,
+    "date": "2026.01.27 17:55:20",
+    "description": "쿠팡이츠",
+    "type": "withdrawal",
+    "amount": 40000,
+    "balance": 491711
+  },
+  {
+    "id": 108,
+    "date": "2026.01.26 22:25:47",
+    "description": "쿠팡",
+    "type": "withdrawal",
+    "amount": 12800,
+    "balance": 531711
+  },
+  {
+    "id": 109,
+    "date": "2026.01.26 14:32:11",
+    "description": "르아쇼",
+    "type": "withdrawal",
+    "amount": 47000,
+    "balance": 544511
+  },
+  {
+    "id": 110,
+    "date": "2026.01.23 18:53:16",
+    "description": "김순진(생활비)",
+    "type": "deposit",
+    "amount": 300000,
+    "balance": 591511
+  },
+  {
+    "id": 111,
+    "date": "2026.01.23 14:45:29",
+    "description": "정영숙",
+    "type": "deposit",
+    "amount": 25000,
+    "balance": 291511
+  },
+  {
+    "id": 112,
+    "date": "2026.01.23 14:40:40",
+    "description": "쿠팡",
+    "type": "withdrawal",
+    "amount": 24400,
+    "balance": 266511
+  },
+  {
+    "id": 113,
+    "date": "2026.01.22 20:26:58",
+    "description": "쿠팡",
+    "type": "withdrawal",
+    "amount": 18380,
+    "balance": 290911
+  },
+  {
+    "id": 114,
+    "date": "2026.01.22 20:24:33",
+    "description": "정영숙",
+    "type": "deposit",
+    "amount": 18000,
+    "balance": 309291
+  },
+  {
+    "id": 115,
+    "date": "2026.01.21 19:19:44",
+    "description": "김보경",
+    "type": "withdrawal",
+    "amount": 10800,
+    "balance": 291291
+  },
+  {
+    "id": 116,
+    "date": "2026.01.21 16:52:36",
+    "description": "정영숙",
+    "type": "deposit",
+    "amount": 18000,
+    "balance": 302091
+  },
+  {
+    "id": 117,
+    "date": "2026.01.21 16:51:00",
+    "description": "쿠팡",
+    "type": "withdrawal",
+    "amount": 17800,
+    "balance": 284091
+  },
+  {
+    "id": 118,
+    "date": "2026.01.20 11:27:46",
+    "description": "#KT통 01월-**54-4303",
+    "type": "withdrawal",
+    "amount": 52800,
+    "balance": 301891
+  },
+  {
+    "id": 119,
+    "date": "2026.01.18 18:56:08",
+    "description": "정영숙",
+    "type": "deposit",
+    "amount": 5000,
+    "balance": 354691
+  },
+  {
+    "id": 120,
+    "date": "2026.01.18 18:03:12",
+    "description": "태양축산(성당점)",
+    "type": "withdrawal",
+    "amount": 11350,
+    "balance": 349641
+  },
+  {
+    "id": 121,
+    "date": "2026.01.18 18:03:12",
+    "description": "마트프라임",
+    "type": "withdrawal",
+    "amount": 15150,
+    "balance": 361041
+  },
+  {
+    "id": 122,
+    "date": "2026.01.17 00:28:29",
+    "description": "김순진(치킨값)",
+    "type": "deposit",
+    "amount": 30000,
+    "balance": 376191
+  },
+  {
+    "id": 123,
+    "date": "2026.01.16 23:40:49",
+    "description": "쿠팡이츠",
+    "type": "withdrawal",
+    "amount": 23900,
+    "balance": 346191
+  },
+  {
+    "id": 124,
+    "date": "2026.01.16 20:47:55",
+    "description": "정영숙",
+    "type": "deposit",
+    "amount": 22000,
+    "balance": 370091
+  },
+  {
+    "id": 125,
+    "date": "2026.01.16 20:47:38",
+    "description": "쿠팡",
+    "type": "withdrawal",
+    "amount": 22100,
+    "balance": 348091
+  },
+  {
+    "id": 126,
+    "date": "2026.01.07 09:08:36",
+    "description": "쿠팡이츠",
+    "type": "withdrawal",
+    "amount": 20000,
+    "balance": 370191
+  },
+  {
+    "id": 127,
+    "date": "2026.01.05 03:05:50",
+    "description": "정영숙",
+    "type": "deposit",
+    "amount": 61000,
+    "balance": 390191
+  },
+  {
+    "id": 128,
+    "date": "2026.01.05 03:01:11",
+    "description": "쿠팡",
+    "type": "withdrawal",
+    "amount": 60770,
+    "balance": 329191
+  },
+  {
+    "id": 129,
+    "date": "2026.01.03 10:24:15",
+    "description": "KICC(서울시현장)",
+    "type": "withdrawal",
+    "amount": 1000,
+    "balance": 389961
+  },
+  {
+    "id": 130,
+    "date": "2026.01.03 10:24:15",
+    "description": "KORAIL한국철도",
+    "type": "withdrawal",
+    "amount": 34500,
+    "balance": 390961
+  },
+  {
+    "id": 131,
+    "date": "2026.01.02 09:02:34",
+    "description": "코레일유통주식회사",
+    "type": "withdrawal",
+    "amount": 1300,
+    "balance": 425461
+  },
+  {
+    "id": 132,
+    "date": "2026.01.01 14:37:11",
+    "description": "KORAIL한국철도",
+    "type": "withdrawal",
+    "amount": 34500,
+    "balance": 426761
+  },
+  {
+    "id": 133,
+    "date": "2025.12.31 19:26:59",
+    "description": "찐하오마라탕",
+    "type": "withdrawal",
+    "amount": 19400,
+    "balance": 461261
+  },
+  {
+    "id": 134,
+    "date": "2025.12.30 20:01:06",
+    "description": "정영숙",
+    "type": "deposit",
+    "amount": 25000,
+    "balance": 480661
+  },
+  {
+    "id": 135,
+    "date": "2025.12.29 14:11:53",
+    "description": "쿠팡",
+    "type": "withdrawal",
+    "amount": 12900,
+    "balance": 455661
+  },
+  {
+    "id": 136,
+    "date": "2025.12.29 14:10:15",
+    "description": "쿠팡",
+    "type": "withdrawal",
+    "amount": 11780,
+    "balance": 468561
+  },
+  {
+    "id": 137,
+    "date": "2025.12.26 16:20:30",
+    "description": "정영숙",
+    "type": "deposit",
+    "amount": 26000,
+    "balance": 480341
+  },
+  {
+    "id": 138,
+    "date": "2025.12.26 16:18:33",
+    "description": "쿠팡",
+    "type": "withdrawal",
+    "amount": 13500,
+    "balance": 454341
+  },
+  {
+    "id": 139,
+    "date": "2025.12.26 14:37:41",
+    "description": "쿠팡",
+    "type": "withdrawal",
+    "amount": 12020,
+    "balance": 467841
+  },
+  {
+    "id": 140,
+    "date": "2025.12.24 19:05:56",
+    "description": "명랑부대찌개AND낙곱",
+    "type": "withdrawal",
+    "amount": 20900,
+    "balance": 479861
+  },
+  {
+    "id": 141,
+    "date": "2025.12.24 17:46:09",
+    "description": "*35원캐쉬백다이소",
+    "type": "withdrawal",
+    "amount": 6965,
+    "balance": 500761
+  },
+  {
+    "id": 142,
+    "date": "2025.12.21 13:28:11",
+    "description": "리터킹",
+    "type": "withdrawal",
+    "amount": 1500,
+    "balance": 507726
+  },
+  {
+    "id": 143,
+    "date": "2025.12.20 10:31:59",
+    "description": "#KT통 12월-**54-4303",
+    "type": "withdrawal",
+    "amount": 52800,
+    "balance": 509226
+  },
+  {
+    "id": 144,
+    "date": "2025.12.19 19:51:37",
+    "description": "카페우트",
+    "type": "withdrawal",
+    "amount": 40000,
+    "balance": 562026
+  },
+  {
+    "id": 145,
+    "date": "2025.12.17 16:44:43",
+    "description": "정영숙",
+    "type": "deposit",
+    "amount": 26000,
+    "balance": 602026
+  },
+  {
+    "id": 146,
+    "date": "2025.12.17 16:43:09",
+    "description": "쿠팡",
+    "type": "withdrawal",
+    "amount": 25800,
+    "balance": 576026
+  },
+  {
+    "id": 147,
+    "date": "2025.12.15 14:56:59",
+    "description": "김순진(생활비)",
+    "type": "deposit",
+    "amount": 300000,
+    "balance": 601826
+  },
+  {
+    "id": 148,
+    "date": "2025.12.13 21:32:41",
+    "description": "샤오마라대구죽전점",
+    "type": "withdrawal",
+    "amount": 16100,
+    "balance": 301826
+  },
+  {
+    "id": 149,
+    "date": "2025.12.11 08:48:48",
+    "description": "쿠팡",
+    "type": "withdrawal",
+    "amount": 2470,
+    "balance": 317926
+  },
+  {
+    "id": 150,
+    "date": "2025.12.11 07:52:21",
+    "description": "정영숙,전기방석",
+    "type": "deposit",
+    "amount": 22000,
+    "balance": 320396
+  },
+  {
+    "id": 151,
+    "date": "2025.12.11 07:51:39",
+    "description": "쿠팡",
+    "type": "withdrawal",
+    "amount": 21680,
+    "balance": 298396
+  },
+  {
+    "id": 152,
+    "date": "2025.12.07 20:14:19",
+    "description": "홍리면관",
+    "type": "withdrawal",
+    "amount": 22500,
+    "balance": 320076
+  },
+  {
+    "id": 154,
+    "date": "2025.12.06 18:04:14",
+    "description": "정영숙",
+    "type": "deposit",
+    "amount": 35000,
+    "balance": 342576
+  },
+  {
+    "id": 153,
+    "date": "2025.12.06 16:39:10",
+    "description": "대구 닭강정",
+    "type": "withdrawal",
+    "amount": 31300,
+    "balance": 307576
+  },
+  {
+    "id": 155,
+    "date": "2025.12.06 16:39:10",
+    "description": "대구 닭강정",
+    "type": "withdrawal",
+    "amount": 31300,
+    "balance": 307576
+  },
+  {
+    "id": 156,
+    "date": "2025.12.04 20:56:00",
+    "description": "동행복권",
+    "type": "withdrawal",
+    "amount": 5000,
+    "balance": 338876
+  }
+]</script>
+  <script>
+    'use strict';
+    (() => {
+      const $ = id => document.getElementById(id);
+      const transactions = JSON.parse($('transaction-data').textContent);
+      const money = new Intl.NumberFormat('ko-KR');
+      const dayOf = t => t.date.slice(0, 10).replaceAll('.', '-');
+      const latest = transactions.map(dayOf).sort().at(-1) || '2026-05-15';
+      // 초기값은 전체 거래 범위입니다. 기간 버튼은 실제 한국 날짜를 기준으로 적용합니다.
+      let state = { start: '2025-12-01', end: latest, duration: 'custom', type: 'all', sort: 'newest', query: '', minAmount: null, maxAmount: null };
+      const monthStates = new Map();
+      let trigger = null;
+      const dialogs = [$('search-dialog'), $('filter-dialog')];
+
+      function node(tag, className, text) {
+        const element = document.createElement(tag);
+        if (className) element.className = className;
+        if (text !== undefined) element.textContent = text;
+        return element;
+      }
+
+      function transactionRow(t) {
+        const row = node('li', `transaction ${t.type}`);
+        const meta = node('div', 'transaction-meta');
+        const date = node('time', 'date', t.date.slice(5));
+        date.dateTime = `${dayOf(t)}T${t.date.slice(11)}+09:00`;
+        const divider = node('span', 'meta-divider');
+        divider.setAttribute('aria-hidden', 'true');
+        meta.append(date, divider, node('span', 'channel', t.channel || (t.type === 'deposit' ? '입금' : '출금')));
+        const amount = node('div', 'amount');
+        amount.append(node('span', 'value', `${t.type === 'deposit' ? '+' : '-'}${money.format(t.amount)}`), node('span', 'won', '원'));
+        const balance = node('div', 'balance-after', `${money.format(t.balance)} 원`);
+        balance.setAttribute('aria-label', `거래 후 잔액 ${money.format(t.balance)}원`);
+        const merchant = node('span', 'merchant', t.description);
+        row.append(meta, merchant, amount, balance);
+        return row;
+      }
+
+      function render() {
+        $('transactions').querySelectorAll('details').forEach(m => monthStates.set(m.dataset.month, m.open));
+        const query = state.query.toLocaleLowerCase('ko-KR');
+        const direction = state.sort === 'oldest' ? 1 : -1;
+        const filtered = transactions.filter(t => (!state.start || dayOf(t) >= state.start)
+          && (!state.end || dayOf(t) <= state.end)
+          && (state.type === 'all' || t.type === state.type)
+          && [t.description, t.memo || '', t.recipient || ''].some(text => text.toLocaleLowerCase('ko-KR').includes(query))
+          && (state.minAmount === null || t.amount >= state.minAmount)
+          && (state.maxAmount === null || t.amount <= state.maxAmount))
+          .sort((a, b) => direction * a.date.localeCompare(b.date) || a.id - b.id);
+        $('period').textContent = `${state.start.replaceAll('-', '.')} ~ ${state.end.replaceAll('-', '.')}`;
+        const duration = state.duration === 'custom' ? '직접입력' : state.duration === 'today' ? '오늘' : `${state.duration}개월`;
+        const type = {all:'전체',deposit:'입금',withdrawal:'출금'}[state.type];
+        $('filter-label').textContent = `${duration} · ${type} · ${state.sort === 'newest' ? '최신순' : '과거순'}`;
+        $('result-count').textContent = `조회 결과 ${money.format(filtered.length)}건`;
+        const groups = new Map();
+        filtered.forEach(t => {
+          const month = t.date.slice(0, 7);
+          if (!groups.has(month)) groups.set(month, []);
+          groups.get(month).push(t);
+        });
+        const fragment = document.createDocumentFragment();
+        groups.forEach((rows, month) => {
+          const details = node('details', 'month');
+          details.dataset.month = month;
+          details.open = monthStates.get(month) ?? (month === filtered[0].date.slice(0, 7));
+          const summary = node('summary', 'month-header', month);
+          const list = node('ul', 'month-content');
+          rows.forEach(t => list.append(transactionRow(t)));
+          details.append(summary, list);
+          fragment.append(details);
+        });
+        if (!filtered.length) fragment.append(node('p', 'empty', '조건에 맞는 거래 내역이 없습니다.'));
+        $('transactions').replaceChildren(fragment);
+      }
+
+      function selectRadio(name, value) {
+        $('filter-form').querySelectorAll(`input[name="${name}"]`).forEach(input => { input.checked = input.value === value; });
+      }
+      function openDialog(id, source) {
+        trigger = source;
+        if (id === 'search-dialog') $('search').value = state.query;
+        else {
+          ['duration', 'type', 'sort'].forEach(name => selectRadio(name, state[name]));
+          $('start-date').value = state.start;
+          $('end-date').value = state.end;
+          $('min-amount').value = state.minAmount === null ? '' : money.format(state.minAmount);
+          $('max-amount').value = state.maxAmount === null ? '' : money.format(state.maxAmount);
+          $('custom-dates').hidden = state.duration !== 'custom';
+          $('filter-error').hidden = true;
+        }
+        $(id).showModal();
+        document.body.classList.add('modal-open');
+        source.setAttribute('aria-expanded', 'true');
+        // 키보드가 바로 열리지 않도록 닫기 버튼에 포커스를 둡니다.
+        $(id).querySelector('[data-close]').focus({preventScroll:true});
+      }
+      $('search-toggle').addEventListener('click', event => openDialog('search-dialog', event.currentTarget));
+      ['filter-toggle', 'calendar-toggle'].forEach(id => $(id).addEventListener('click', event => openDialog('filter-dialog', event.currentTarget)));
+      dialogs.forEach(dialog => {
+        dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
+        dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+        dialog.addEventListener('close', () => {
+          document.body.classList.remove('modal-open');
+          if (trigger) { trigger.setAttribute('aria-expanded', 'false'); trigger.focus({preventScroll:true}); }
+        });
+      });
+      $('search-form').addEventListener('submit', event => {
+        event.preventDefault();
+        state.query = Array.from($('search').value.trim()).slice(0, 14).join('');
+        render();
+        $('search-dialog').close();
+      });
+      $('filter-form').addEventListener('change', event => {
+        if (event.target.name === 'duration') $('custom-dates').hidden = event.target.value !== 'custom';
+      });
+      function todayInKorea() {
+        const parts = new Intl.DateTimeFormat('en-US', {timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+        const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+        return `${values.year}-${values.month}-${values.day}`;
+      }
+      function presetRange(duration, end = todayInKorea()) {
+        if (duration === 'today') return {start:end, end};
+        const [year, month, day] = end.split('-').map(Number);
+        const anchor = new Date(Date.UTC(year, month - 1 - Number(duration), 1));
+        const lastDay = new Date(Date.UTC(anchor.getUTCFullYear(), anchor.getUTCMonth() + 1, 0)).getUTCDate();
+        anchor.setUTCDate(Math.min(day, lastDay));
+        anchor.setUTCDate(anchor.getUTCDate() + 1);
+        return {start:anchor.toISOString().slice(0,10), end};
+      }
+      function readAmount(value) {
+        const normalized = value.trim().replaceAll(',', '');
+        if (!normalized) return null;
+        if (!/^\d+$/.test(normalized)) throw new Error('조회금액은 0 이상의 정수로 입력해 주세요.');
+        const amount = Number(normalized);
+        if (!Number.isSafeInteger(amount)) throw new Error('조회금액이 너무 큽니다.');
+        return amount;
+      }
+      ['min-amount', 'max-amount'].forEach(id => $(id).addEventListener('blur', () => {
+        try { const value = readAmount($(id).value); $(id).value = value === null ? '' : money.format(value); } catch { /* 조회 시 오류 표시 */ }
+      }));
+      $('filter-form').addEventListener('submit', event => {
+        event.preventDefault();
+        const form = new FormData(event.currentTarget);
+        try {
+          const duration = form.get('duration');
+          // 조건만 바꾸면 기존 조회 기간을 유지합니다. 다른 기간 선택 시 날짜를 계산합니다.
+          const range = duration === 'custom' ? {start:$('start-date').value,end:$('end-date').value}
+            : duration === state.duration ? {start:state.start,end:state.end} : presetRange(duration);
+          if (!range.start || !range.end) throw new Error('시작일과 종료일을 입력해 주세요.');
+          if (range.start > range.end) throw new Error('시작일은 종료일보다 늦을 수 없습니다.');
+          const minAmount = readAmount($('min-amount').value);
+          const maxAmount = readAmount($('max-amount').value);
+          if (minAmount !== null && maxAmount !== null && minAmount > maxAmount) throw new Error('최소 조회금액은 최대 금액보다 클 수 없습니다.');
+          state = {...state,...range,duration,type:form.get('type'),sort:form.get('sort'),minAmount,maxAmount};
+          render();
+          $('filter-dialog').close();
+        } catch (error) {
+          $('filter-error').textContent = error.message;
+          $('filter-error').hidden = false;
+        }
+      });
+      $('show-balance').addEventListener('change', event => $('transactions').classList.toggle('hide-balances', !event.target.checked));
+      $('view-toggle').addEventListener('click', () => {
+        const months = [...$('transactions').querySelectorAll('details')];
+        const open = months.some(month => !month.open);
+        months.forEach(month => { month.open = open; });
+        $('view-toggle').setAttribute('aria-pressed', String(open));
+        $('view-toggle').setAttribute('aria-label', open ? '월별 내역 모두 접기' : '월별 내역 모두 펼치기');
+      });
+      render();
+    })();
+  </script>
+</body>
+</html>
